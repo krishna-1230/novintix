@@ -1,0 +1,141 @@
+{
+  "name": "governance",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "input"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        -64
+      ],
+      "id": "62041e67-672d-4669-9d34-8dce61564fbb",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=input prompt task: {{ $json.input }}\n\nYou are the Governance Agent.\n\nYour job is to evaluate the extracted content for compliance issues, violations, risks, or missing requirements. \nIdentify what is wrong, why it is wrong, and where it appears. \nDo not design workflows or extract new information. \nStay strictly within compliance evaluation.\n {{ $json.input }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        -64
+      ],
+      "id": "cc8e34e9-a24a-45e6-9af5-a9aeaf35712b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        144
+      ],
+      "id": "8d2392ae-f8c4-414a-add5-4977ba55302c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FXpSDxdFlhiR2XPX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        240,
+        144
+      ],
+      "id": "a296b392-cf5e-4379-b583-9b4103a50d89",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "fdsdf"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        144
+      ],
+      "id": "0862706d-041d-4372-93a4-9b3f4b0cbef0",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "50d2a5b3-d9d6-4801-b1d1-4b2389a67295",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "88d76ac25b6e4108333b4ea676a773e76468ce33560a7631c13de27060ad44ac"
+  },
+  "id": "CASfvrjJrepXyZ7y",
+  "tags": []
+}

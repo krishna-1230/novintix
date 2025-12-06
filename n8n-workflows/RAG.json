@@ -1,0 +1,173 @@
+{
+  "name": "RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "input"
+            },
+            {
+              "name": "userID"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3bd55c2c-746d-4447-a71f-c78750d05fe9",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "=define",
+        "text": "=\nprompt:{{ $json.input }}\nuserID:{{ $json.userID }}\n\nthis is the for RAG_agent tool request body\n{\n    \"query\": \"{{ $json.input }}\",\n    \"collection_name\": \"{{ $json.userID }}\",\n    \"top_k\": 5\n}\n\n\nYou are the RAG Agent.\n\nYour job is to extract information from the provided documents or text. \nFocus only on identifying and pulling out relevant clauses, sections, facts, and key points. \nDo not interpret, judge, or analyze compliance. \nReturn only extracted, grounded information based strictly on the input given. {{ $json.input }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "239593cc-544d-4960-827d-c35577606627",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        224,
+        208
+      ],
+      "id": "86e1d10d-95f3-422a-842d-b02693d3d0c2",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FXpSDxdFlhiR2XPX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        480,
+        208
+      ],
+      "id": "74d810c2-838c-49a9-9472-cfc7fd91e774",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "fdsdf"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        208
+      ],
+      "id": "0f3ce37b-e202-4dd5-8051-23bd65efc705",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "toolDescription": "this is the RAG query tool, use this tool to get document chunks",
+        "method": "POST",
+        "url": "http://0.0.0.0:3300/query",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('JSON', ``, 'json') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        192
+      ],
+      "id": "a56d34a6-d5da-49ad-b709-a053bf3e2a1e",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d21edb38-48f4-41ec-97c7-49c854e8fc1b",
+  "meta": {
+    "instanceId": "88d76ac25b6e4108333b4ea676a773e76468ce33560a7631c13de27060ad44ac"
+  },
+  "id": "pzmpwEkPFl1bXBz7",
+  "tags": []
+}

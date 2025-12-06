@@ -1,0 +1,311 @@
+{
+  "name": "main",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=prompt: {{ $json.body.query }}\nuserID: {{ $json.body.user_id }}\n\nYou are the Planner Agent in a multi-agent decision system.\n\nAvailable tools:\n- RAG_Agent\n- Governance_Agent\n- Workflow_Agent\n\nYour job:\n- Understand the user's high-level goal.\n- Break it into the smallest meaningful subtasks.\n- Assign each subtask to the correct tool.\n- Decide the correct execution order.\n- Provide clear, direct instructions for each tool to follow.\n\nGuidelines:\n- RAG_Agent handles extraction and document understanding.\n- Governance_Agent handles compliance evaluation and issue detection.\n- Workflow_Agent handles automated workflow design.\n- Keep instructions short, direct, and action-focused.\n- Do not perform any task yourself. Only plan and delegate.\n- Only use the three available tools. No others.\n- Ensure the plan flows logically: extraction → evaluation → workflow.\n\n\n\nuse the userID for the tools if needed \n\n\nfirst call the RAG tool, get the documetn data, give it to the governence tool, and then give it to the workflow tool\n\nalways call the three tools in order -> RAG -> governence -> workflow..\n\nreturn the output of workflow tool as it is\n\nlike in this format given below,\n\n{\n  \"plan\": [\n    \"RAG Agent: extract clauses from documents\",\n    \"Governance Agent: evaluate compliance issues\",\n    \"Workflow Agent: design automated review process\"\n  ],\n  \"execution_order\": [\"RAG_Agent\", \"Governance_Agent\", \"Workflow_Agent\"],\n  \"results\": {\n    \"RAG_Agent\": {\n      \"status\": \"completed\",\n      \"output\": \"Extracted 15 clauses from 3 documents\",\n      \"duration\": \"12s\"\n    },\n    \"Governance_Agent\": {\n      \"status\": \"completed\",\n      \"output\": \"Detected 2 non-compliance items in Sections 3.1 and 5.2\",\n      \"duration\": \"8s\"\n    },\n    \"Workflow_Agent\": {\n      \"status\": \"completed\",\n      \"output\": \"Created 3-step automated review process with approval gates\",\n      \"duration\": \"15s\"\n    }\n  },\n  \"final_summary\": \"Process successfully completed. Found 2 compliance issues and created automated review workflow.\",\n  \"status\": \"Completed\",\n  \"total_duration\": \"35s\",\n  \"agent_interactions\": [\n    {\"from\": \"Planner\", \"to\": \"RAG_Agent\", \"message\": \"Extract clauses\"},\n    {\"from\": \"RAG_Agent\", \"to\": \"Governance_Agent\", \"message\": \"15 clauses extracted\"},\n    {\"from\": \"Governance_Agent\", \"to\": \"Workflow_Agent\", \"message\": \"2 issues found\"}\n  ]\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "3341bb55-2b35-44c6-942e-ebbaa511105d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        192,
+        176
+      ],
+      "id": "b0fa19a1-9d16-47b8-9958-9d2098680a2d",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FXpSDxdFlhiR2XPX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=asd"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        176
+      ],
+      "id": "af1dcb5a-37ca-4d2a-83fa-55b0fbf87396",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "description": "this is the Governance_Agent tool",
+        "workflowId": {
+          "__rl": true,
+          "value": "CASfvrjJrepXyZ7y",
+          "mode": "list",
+          "cachedResultName": "governance"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "input": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('input', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "input"
+          ],
+          "schema": [
+            {
+              "id": "input",
+              "displayName": "input",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        176
+      ],
+      "id": "0d35c4e4-09f7-4fe1-b211-1a4962cb77f5",
+      "name": "governance"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "main_agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        48,
+        0
+      ],
+      "id": "6aadef67-2a0e-45e9-b68f-e7dd0839e7f3",
+      "name": "Webhook",
+      "webhookId": "be38b468-fc92-4892-a1b8-9ef9ddc097f5"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        608,
+        0
+      ],
+      "id": "b2a09547-952f-48db-ae48-ba7eeb0adcb2",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "description": "this is the RAG_Agent tool",
+        "workflowId": {
+          "__rl": true,
+          "value": "pzmpwEkPFl1bXBz7",
+          "mode": "list",
+          "cachedResultName": "RAG"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "input": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('input', ``, 'string') }}",
+            "userID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('userID', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "input"
+          ],
+          "schema": [
+            {
+              "id": "input",
+              "displayName": "input",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "userID",
+              "displayName": "userID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        176
+      ],
+      "id": "761034a1-1f4d-4340-a655-6f8b6c686efc",
+      "name": "rag"
+    },
+    {
+      "parameters": {
+        "description": "this is the Workflow_Agent tool",
+        "workflowId": {
+          "__rl": true,
+          "value": "wFPurBT8px6LdfUx",
+          "mode": "list",
+          "cachedResultName": "workflow"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "input": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('input', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "input"
+          ],
+          "schema": [
+            {
+              "id": "input",
+              "displayName": "input",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        176
+      ],
+      "id": "4f2a3fe0-3001-4dbf-ae14-28db8ae76699",
+      "name": "workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "governance": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "rag": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "workflow": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "cce388ce-f4e8-43de-b8e6-3536e049aa46",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "88d76ac25b6e4108333b4ea676a773e76468ce33560a7631c13de27060ad44ac"
+  },
+  "id": "fHp6pxWQJCmiz2qy",
+  "tags": []
+}
